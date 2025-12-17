@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Smart Door Lock</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  margin: 0;
+  padding: 0;
+  color: white;
+}
+
+.container {
+  width: 360px;
+  margin: 30px auto;
+}
+
+.card {
+  background: rgba(0,0,0,0.35);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  text-align: center;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  font-size: 18px;
+  border: none;
+  border-radius: 8px;
+  background: #00e676;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1de9b6;
+}
+
+.status {
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+.table-card {
+  margin-top: 20px;
+  background: rgba(0,0,0,0.35);
+  padding: 15px;
+  border-radius: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th, td {
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 6px;
+  text-align: center;
+}
+
+th {
+  background: rgba(255,255,255,0.15);
+}
+
+.footer {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- KONTROL -->
+  <div class="card">
+    <h2>🔐 SMART DOOR LOCK</h2>
+
+    <button onclick="openDoor()">BUKA PINTU</button>
+
+    <div class="status" id="status">Status: -</div>
+  </div>
+
+  <!-- LOG -->
+  <div class="table-card">
+    <h3>📊 Log Akses (Real-Time)</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Akses</th>
+        </tr>
+      </thead>
+      <tbody id="logTable"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    ESP8266 | IoT Smart Door Lock
+  </div>
+
+</div>
+
+<script>
+const ESP_IP = "http://192.168.1.14";
+
+// ===== BUKA PINTU =====
+function openDoor() {
+  fetch(ESP_IP + "/open")
+    .catch(() => alert("ESP tidak terhubung"));
+}
+
+// ===== STATUS =====
+function cekStatus() {
+  fetch(ESP_IP + "/status")
+    .then(res => res.text())
+    .then(data => {
+      document.getElementById("status").innerText =
+        "Status: " + data;
+    })
+    .catch(() => {
+      document.getElementById("status").innerText =
+        "Status: OFFLINE";
+    });
+}
+
+// ===== LOG REAL-TIME =====
+function loadLogs() {
+  fetch(ESP_IP + "/logs")
+    .then(res => res.json())
+    .then(data => {
+      let html = "";
+      data.forEach((log, i) => {
+        html += `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${log}</td>
+          </tr>
+        `;
+      });
+      document.getElementById("logTable").innerHTML = html;
+    });
+}
+
+// update real-time
+setInterval(cekStatus, 2000);
+setInterval(loadLogs, 2000);
+
+cekStatus();
+loadLogs();
+</script>
+
+</body>
+</html>
